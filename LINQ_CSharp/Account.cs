@@ -35,7 +35,7 @@ namespace LINQ_CSharp
 
         public override string ToString()
         {
-            return $"Аккаунт с номером: {ID}, владелец: {Name}, дата создания: {DayOpen.Day}";
+            return $"Аккаунт с номером: {ID}, владелец: {Name}, дата создания: {DayOpen:dd.MM.yyyy}";
         }
     }
 }

@@ -128,6 +128,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Account.cs" />
+    <Compile Include="BankService.cs" />
     <Compile Include="Check.cs" />
     <Compile Include="CurrencyRate.cs" />
     <Compile Include="Operations.cs" />

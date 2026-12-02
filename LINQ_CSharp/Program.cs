@@ -1,7 +1,4 @@
-﻿using NPOI.HSSF.Record;
-using NPOI.SS.UserModel;
-using System;
-using System.Collections.Generic;
+﻿using System;
 using System.IO;
 using System.Linq;
 
@@ -12,197 +9,183 @@ namespace LINQ_CSharp
         static void Main(string[] args)
         {
             string filePath = @"C:/Users/Maksim/Desktop/LR5-var13.xls";
-            if (!File.Exists(filePath))
+            BankService db = new BankService(filePath);
+
+            try
             {
-                Console.WriteLine("Файл не найден");
+                db.LoadFromExcel();
+                Console.WriteLine($"Загружено: счетов = {db.Accounts.Count}, валют = {db.Currencies.Count}, операций = {db.Operations.Count}");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Ошибка при чтении файла: {ex.Message}");
                 return;
             }
 
-            IWorkbook workbook;
-            using (FileStream file = new FileStream(filePath, FileMode.Open, FileAccess.Read))
-            {
-                workbook = WorkbookFactory.Create(file);
-            }
-
-            ISheet sheetAccounts = workbook.GetSheet("Счета");
-            List<Account> listAccounts = new List<Account>();
-
-            foreach (IRow record in sheetAccounts.Cast<IRow>().Skip(1))
-            {
-                if (record == null || GetCellValue(record.GetCell(0)) == null) continue;
-
-                listAccounts.Add(new Account(
-                    Convert.ToUInt32(GetCellValue(record.GetCell(0))),
-                    Convert.ToString(GetCellValue(record.GetCell(1)))?.Trim(),
-                    ParseExcelDate(GetCellValue(record.GetCell(2)))
-                ));
-            }
-
-
-            ISheet sheetCurrency = workbook.GetSheet("Курс валют");
-            List<CurrencyRate> listCurrency = new List<CurrencyRate>();
-
-            foreach (IRow record in sheetCurrency.Cast<IRow>().Skip(1))
-            {
-                if (record == null || GetCellValue(record.GetCell(0)) == null) continue;
-
-                listCurrency.Add(new CurrencyRate(
-                    Convert.ToUInt32(GetCellValue(record.GetCell(0))),
-                    Convert.ToString(GetCellValue(record.GetCell(1)))?.Trim(),
-                    Convert.ToString(GetCellValue(record.GetCell(3)))?.Trim(), 
-                    Convert.ToDecimal(GetCellValue(record.GetCell(2)))         
-                ));
-            }
-
-            ISheet sheetOperation = workbook.GetSheet("Поступления");
-            List<Operation> listOperation = new List<Operation>();
-
-            foreach (IRow record in sheetOperation.Cast<IRow>().Skip(1))
-            {
-                if (record == null || GetCellValue(record.GetCell(0)) == null) continue;
-
-                listOperation.Add(new Operation(
-                    Convert.ToUInt32(GetCellValue(record.GetCell(0))),
-                    Convert.ToUInt32(GetCellValue(record.GetCell(1))),
-                    Convert.ToUInt32(GetCellValue(record.GetCell(2))),
-                    ParseExcelDate(GetCellValue(record.GetCell(3))),
-                    Convert.ToDecimal(GetCellValue(record.GetCell(4)))
-                ));
-            }
-
-            Console.WriteLine($"Загружено: счетов = {listAccounts.Count}," +
-                $" валют = {listCurrency.Count}, операций = {listOperation.Count}");
-
             bool work = true;
-            int n;
             while (work)
             {
-                Console.WriteLine("------Действия------");
-                Console.WriteLine("1.Просмотр открытых счетов");
-                Console.WriteLine("2.Просмотр курс валют");
-                Console.WriteLine("3.Просмотр операций у счета");
-                Console.WriteLine("4.Добавление операций");
-                Console.WriteLine("5.Добавление курса валюты");
-                Console.WriteLine("6.Добавление счета");
-                Console.WriteLine("7.Удаление операции у счета");
-                Console.WriteLine("8.Удаление счета");
-                Console.WriteLine("0.Закрыть приложение");
+                Console.WriteLine("\n------Действия------");
+                Console.WriteLine("1. Просмотр открытых счетов");
+                Console.WriteLine("2. Просмотр курса валют");
+                Console.WriteLine("3. Просмотр операций у счета");
+                Console.WriteLine("4. Добавление операции");
+                Console.WriteLine("5. Добавление курса валюты");
+                Console.WriteLine("6. Добавление счета");
+                Console.WriteLine("7. Удаление операции у счета");
+                Console.WriteLine("8. Удаление счета");
+                Console.WriteLine("9. 4 LINQ-запроса (по заданию)");
+                Console.WriteLine("10. Сохранение изменений");
+                Console.WriteLine("0. Закрыть приложение");
 
-                n = Check.InputInt("Выберете действие:", 0, 8);
-                
+                int n = Check.InputInt("Выберите действие:", 0, 10);
+
                 switch (n)
                 {
                     case 1:
-                        {
-                            Console.WriteLine("Выберите промежуток, который нужно вывести:");
-                            Output.PrintList(listAccounts);
-                            break;
-                        }
+                        Console.WriteLine("Выберите промежуток, который нужно вывести:");
+                        Output.PrintList(db.Accounts);
+                        break;
+
                     case 2:
-                        {
-                            Console.WriteLine("Выберите промежуток, который нужно вывести:");
-                            Output.PrintList(listCurrency);
-                            break;
-                        }
+                        Console.WriteLine("Выберите промежуток, который нужно вывести:");
+                        Output.PrintList(db.Currencies);
+                        break;
+
                     case 3:
                         {
-                            int id = Check.InputInt($"Введите ID счета(от 1 до {listAccounts.Count}):");
-
-                            var listIDOperation = from op in listOperation where op.IDAccount == (ulong)id select op;
-                            Console.WriteLine("Выберите промежуток, который нужно вывести:");
-                            Output.PrintList(listIDOperation.ToList());
-                            break;
-                        }
-                    case 4:
-                        {
-
-                            int idAccount = Check.InputInt($"Введите ID счета(от 1 до {listAccounts.Count}):");
-                            if (!listAccounts.Any(acc => acc.ID == (ulong)idAccount))
+                            int maxId = db.Accounts.Any() ? (int)db.Accounts.Max(a => a.ID) : 1;
+                            int id = Check.InputInt($"Введите ID счета (от 1 до {maxId}):", 1, maxId);
+                            if (!db.Accounts.Any(acc => acc.ID == (ulong)id))
                             {
                                 Console.WriteLine("Такого счета не существует");
                                 break;
                             }
 
-                            string nameCurrency = Check.InputString("Введите буквенный код валюты:");
-                            if (!(from c in listCurrency select c.CharCode).ToList().Contains(nameCurrency)){
+                            var ops = db.Operations.Where(op => op.IDAccount == (ulong)id).ToList();
+                            Console.WriteLine("Выберите промежуток, который нужно вывести:");
+                            Output.PrintList(ops);
+                            break;
+                        }
+
+                    case 4:
+                        {
+                            int maxId = db.Accounts.Any() ? (int)db.Accounts.Max(a => a.ID) : 1;
+                            int idAccount = Check.InputInt($"Введите ID счета (от 1 до {maxId}):", 1, maxId);
+                            if (!db.Accounts.Any(acc => acc.ID == (ulong)idAccount))
+                            {
+                                Console.WriteLine("Такого счета не существует");
+                                break;
+                            }
+
+                            string charCode = Check.InputString("Введите буквенный код валюты:").ToUpper();
+                            if (!db.Currencies.Any(c => c.CharCode == charCode))
+                            {
                                 Console.WriteLine("Валюты с таким кодом не существует");
                                 break;
                             }
 
                             decimal sum = Check.InputDecimal("Введите сумму операции:");
-
-                            listOperation.Add(new Operation(
-                                (from op in listOperation select op.ID).Max() + 1,
-                                (ulong)idAccount,
-                                (from c in listCurrency where c.CharCode == nameCurrency select c.ID).First(),
-                                DateTime.Now,
-                                sum));
+                            db.AddOperation((ulong)idAccount, charCode, sum);
+                            Console.WriteLine("Операция успешно добавлена");
                             break;
-
                         }
+
                     case 5:
                         {
-                            int id = Check.InputInt($"Введите ID валюты(от 1 до {int.MaxValue}):", 1, int.MaxValue);
-                            if ((from c in listCurrency select c.ID).ToList().Contains((ulong)id)) 
+                            int id = Check.InputInt($"Введите ID валюты (от 1 до {int.MaxValue}):", 1, int.MaxValue);
+                            if (db.Currencies.Any(c => c.ID == (ulong)id))
                             {
                                 Console.WriteLine("Валюта с таким ID уже существует");
                                 break;
                             }
 
-                            string charCode = Check.InputString("Введите буквенный код валюты(3 символа):");
-                            if (charCode.Length != 3)
+                            string charCode = Check.InputString("Введите буквенный код валюты (3 символа):").ToUpper();
+                            if (charCode.Length != 3 || db.Currencies.Any(c => c.CharCode == charCode))
                             {
-                                Console.WriteLine("Неподходящий формат кода");
+                                Console.WriteLine("Неподходящий формат кода или такой код уже существует");
                                 break;
                             }
 
                             string name = Check.InputString("Введите название валюты:");
-
                             decimal value = Check.InputDecimal("Введите курс валюты:", 0, decimal.MaxValue);
-
-                            listCurrency.Add(new CurrencyRate((ulong)id, charCode, name, value));
+                            db.AddCurrency((ulong)id, charCode, name, value);
+                            Console.WriteLine("Валюта успешно добавлена");
                             break;
                         }
+
                     case 6:
                         {
-
+                            int minId = db.Accounts.Any() ? (int)db.Accounts.Max(a => a.ID) + 1 : 1;
+                            int id = Check.InputInt($"Введите ID счета (от {minId}):", minId, int.MaxValue);
+                            string name = Check.InputString("Введите ФИО владельца:");
+                            db.AddAccount((ulong)id, name);
+                            Console.WriteLine("Счет успешно добавлен");
+                            break;
                         }
 
-                    default:
-                        return;
+                    case 7:
+                        {
+                            int maxId = db.Accounts.Any() ? (int)db.Accounts.Max(a => a.ID) : 1;
+                            int id = Check.InputInt($"Введите ID счета (от 1 до {maxId}):", 1, maxId);
+                            int idOp = Check.InputInt("Введите ID операции:", 1, int.MaxValue);
+
+                            if (db.RemoveOperation((ulong)id, (ulong)idOp))
+                                Console.WriteLine("Операция успешно удалена");
+                            else
+                                Console.WriteLine("Счет или операция не найдены");
+                            break;
+                        }
+
+                    case 8:
+                        {
+                            int maxId = db.Accounts.Any() ? (int)db.Accounts.Max(a => a.ID) : 1;
+                            int idAccount = Check.InputInt($"Введите ID счета (от 1 до {maxId}):", 1, maxId);
+
+                            if (db.RemoveAccount((ulong)idAccount))
+                                Console.WriteLine("Счет и все его операции успешно удалены");
+                            else
+                                Console.WriteLine("Такого счета не существует");
+                            break;
+                        }
+
+                    case 9:
+                        {
+                            Console.WriteLine("\n5.1 Самый давний клиент:");
+                            Console.WriteLine(db.GetOldestAccount());
+
+                            Console.WriteLine("\n5.2 Статистика по каждой валюте:");
+                            foreach (var line in db.GetCurrencyStatistics())
+                                Console.WriteLine(line);
+
+                            Console.WriteLine("\n5.3а Топ-5 клиентов с наибольшим оборотом в рублях:");
+                            foreach (var line in db.GetTop5ActiveClients())
+                                Console.WriteLine(line);
+
+                            Console.WriteLine("\n5.3б Держатель счёта с максимальным начислением в рублях:");
+                            Console.WriteLine(db.GetMaxSingleAccrualHolderSurname());
+                            break;
+                        }
+
+                    case 10:
+                        {
+                            try
+                            {
+                                db.SaveToExcel();
+                                Console.WriteLine("Изменения успешно сохранены в файл!");
+                            }
+                            catch (IOException)
+                            {
+                                Console.WriteLine("Ошибка: закройте файл LR5-var13.xls в Excel и повторите попытку.");
+                            }
+                            break;
+                        }
+
+                    case 0:
+                        work = false;
+                        break;
                 }
             }
         }
-
-        public static DateTime ParseExcelDate(object value)
-        {
-            if (value is DateTime dt) return dt;
-            if (value is double d) return DateTime.FromOADate(d);
-            return Convert.ToDateTime(value);
-        }
-
-        public static object GetCellValue(ICell cell)
-        {
-            if (cell == null) return null;
-
-            switch (cell.CellType)
-            {
-                case CellType.String:
-                    return cell.StringCellValue;
-
-                case CellType.Numeric:
-                    if (DateUtil.IsCellDateFormatted(cell))
-                        return cell.DateCellValue;
-                    return cell.NumericCellValue;
-
-                case CellType.Boolean:
-                    return cell.BooleanCellValue;
-
-                default:
-                    return null;
-            }
-        }
-
-
     }
 }

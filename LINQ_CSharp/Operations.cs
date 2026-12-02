@@ -59,7 +59,7 @@ namespace LINQ_CSharp
                 $"номер: {ID}\n" +
                 $"ID аккаунта: {IDAccount}\n" +
                 $"в валюте (ID): {IDCurrencyRate}\n" +
-                $"дата операции: {Date.Day}\n" +
+                $"дата операции: {Date}\n" +
                 $"сумма: {Sum}\n";
         }
     }
