@@ -16,7 +16,7 @@
 
 Связи: Начисления.ID счёта - Счета.ID, Начисления.ID валюты - Курс валют.ID. В файле таблица «Начисления» находится на листе «Поступления».
 
----
+
 
 ## Классы базы данных
 
@@ -55,7 +55,6 @@
 
 Класс Program отвечает только за меню и ввод данных. Ввод проверяется методами класса Check: InputInt и InputDecimal повторяют запрос, пока не будет введено число из нужного диапазона, InputString не принимает пустую строку.
 
----
 
 ## Функция 1. Чтение базы данных из Excel
 
@@ -75,7 +74,13 @@
 
 #### Тестирование
 
----
+<img width="1106" height="644" alt="image" src="https://github.com/user-attachments/assets/15626779-f6a4-493c-82dc-e5dfbfd85118" />
+<img width="690" height="582" alt="image" src="https://github.com/user-attachments/assets/331e2bc4-01c7-4a85-817b-22da01acdc38" />
+
+<img width="1102" height="650" alt="image" src="https://github.com/user-attachments/assets/b34ebd49-8c62-4428-9cba-ca5e4dd0acc4" />
+<img width="482" height="668" alt="image" src="https://github.com/user-attachments/assets/4a3ad21d-bb35-4de4-b442-07d4247955cf" />
+
+
 
 ## Функция 2. Просмотр базы данных
 
@@ -93,7 +98,9 @@
 
 #### Тестирование
 
----
+<img width="1113" height="644" alt="image" src="https://github.com/user-attachments/assets/bd7e864f-8289-4ef4-b9ee-63306cd334a3" />
+<img width="1222" height="861" alt="image" src="https://github.com/user-attachments/assets/d4837a82-97f1-441e-a07a-8362397db237" />
+
 
 ## Функция 3. Удаление элементов по ключу
 
@@ -116,8 +123,14 @@
 ID счёта вводится в пределах от 1 до максимального ID среди счетов.
 
 #### Тестирование
+<img width="1188" height="695" alt="image" src="https://github.com/user-attachments/assets/10dc35ff-9acc-46fd-9994-766966787cf1" />
+<img width="1231" height="866" alt="image" src="https://github.com/user-attachments/assets/24aab453-f258-4138-9a4d-c012591a2427" />
 
----
+<img width="1233" height="550" alt="image" src="https://github.com/user-attachments/assets/e2f76351-5f1f-41e3-90cc-b37b3a2c8fa4" />
+<img width="1232" height="860" alt="image" src="https://github.com/user-attachments/assets/d8277acb-821f-48a0-a2f6-dfed725b10a5" />
+
+
+
 
 ## Функция 4. Добавление элементов
 
@@ -144,7 +157,17 @@ ID счёта вводится в пределах от 1 до максимал�
 
 #### Тестирование
 
----
+<img width="1228" height="853" alt="image" src="https://github.com/user-attachments/assets/38a61cec-e370-4bca-aa19-4582f2f3d6bc" />
+<img width="1228" height="708" alt="image" src="https://github.com/user-attachments/assets/62e4c8c4-3def-4e40-bfde-999ce498322e" />
+
+<img width="1247" height="574" alt="image" src="https://github.com/user-attachments/assets/f27b6b8b-d349-4b96-aebb-8122205faf64" />
+<img width="1240" height="558" alt="image" src="https://github.com/user-attachments/assets/45a6e924-8416-431c-b532-97076425bba1" />
+
+<img width="1057" height="601" alt="image" src="https://github.com/user-attachments/assets/e038cb02-aa37-4650-8dfc-01b55630d8e5" />
+<img width="957" height="576" alt="image" src="https://github.com/user-attachments/assets/41ead977-b6e4-4ac6-920b-9d3a62d03bef" />
+
+
+
 
 ## Функция 5. Запросы
 
@@ -160,7 +183,8 @@ ID счёта вводится в пределах от 1 до максимал�
 
 #### Тестирование
 
----
+<img width="935" height="482" alt="image" src="https://github.com/user-attachments/assets/5d1ec4e7-8bdd-4bf7-b1a7-a734f1147b26" />
+
 
 ### Запрос 5.2. Обращение к двум таблицам
 
@@ -177,7 +201,8 @@ ID счёта вводится в пределах от 1 до максимал�
 
 #### Тестирование
 
----
+<img width="1155" height="603" alt="image" src="https://github.com/user-attachments/assets/e2655cf5-a9c1-477b-b182-7ac419c88619" />
+
 
 ### Запрос 5.3а. Обращение к трём таблицам
 
@@ -195,7 +220,8 @@ ID счёта вводится в пределах от 1 до максимал�
 
 #### Тестирование
 
----
+<img width="1012" height="183" alt="image" src="https://github.com/user-attachments/assets/e2857c3b-0bcf-433b-8f1a-8264380e0652" />
+
 
 ### Запрос 5.3б. Обращение к трём таблицам
 
@@ -212,7 +238,7 @@ ID счёта вводится в пределах от 1 до максимал�
 
 #### Тестирование
 
----
+<img width="623" height="77" alt="image" src="https://github.com/user-attachments/assets/2a5c089b-3259-4f9e-a85c-f517591869ae" />
 
 ## Функция 6. Сохранение изменений в Excel
 
@@ -230,3 +256,9 @@ ID счёта вводится в пределах от 1 до максимал�
 Если файл открыт в Excel, при записи возникает IOException. Она перехватывается в Program, и выводится сообщение с просьбой закрыть файл и повторить попытку, при этом данные в программе не теряются.
 
 #### Тестирование
+<img width="1182" height="404" alt="image" src="https://github.com/user-attachments/assets/87716126-9ae2-4727-b139-0e7b50d64330" />
+
+<img width="1110" height="639" alt="image" src="https://github.com/user-attachments/assets/3159e155-dd1a-4927-9da0-2e460fea0fe1" />
+
+<img width="1126" height="642" alt="image" src="https://github.com/user-attachments/assets/9441124b-5e63-47be-8b3f-47c5145e9960" />
+
